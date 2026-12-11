@@ -285,7 +285,7 @@ ROLE_WEIGHTS = {
     "FB": {"DEF": 0.35, "CRE": 0.2, "PAS": 0.2, "PRS": 0.15, "DRI": 0.1},
     "MID": {"PAS": 0.3, "DEF": 0.25, "CRE": 0.2, "PRS": 0.15, "DRI": 0.1},
     "ATT": {"CRE": 0.3, "DRI": 0.25, "SHO": 0.25, "PAS": 0.1, "PRS": 0.1},
-    "FWD": {"SHO": 0.5, "CRE": 0.15, "DRI": 0.15, "PRS": 0.1, "PAS": 0.1},
+    "FWD": {"SHO": 0.6, "CRE": 0.15, "DRI": 0.15, "PRS": 0.05, "PAS": 0.05},
 }
 
 
@@ -348,6 +348,8 @@ def compute_players(matches, teams_ok):
                 attrs[k] = int(round(42 + pc * 53))
             r["attrs"] = attrs
             ovr = sum(attrs.get(k, 50) * w for k, w in ROLE_WEIGHTS[g].items())
+            if g in ("ATT", "FWD"):  # attackers are rated on their best-fitting attacking profile
+                ovr = max(ovr, *(sum(attrs.get(k, 50) * w for k, w in ROLE_WEIGHTS[r].items()) for r in ("ATT", "FWD")))
             # reliability: pull low-minute players toward 60
             rel = min(r["c"]["min"] / 900, 1)
             r["ovr"] = int(round(60 + (ovr - 60) * rel))
