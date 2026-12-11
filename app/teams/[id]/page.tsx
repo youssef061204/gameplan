@@ -75,7 +75,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
           {t.timeline.map((m, i) => {
             const res = m.gf > m.ga ? "W" : m.gf === m.ga ? "D" : "L";
             return (
-              <div key={i} className="group relative">
+              <Link key={i} href={`/live?match=${m.match_id}`} className="group relative" aria-label={`Replay ${m.opp} ${m.gf}-${m.ga}`}>
                 <div className="flex h-12 w-7 flex-col items-center justify-between rounded-md border border-line py-1 text-[10px] font-bold"
                   style={{ background: `${s.styles[m.style].color}33`, borderColor: s.styles[m.style].color }}>
                   <span className={res === "W" ? "text-accent" : res === "L" ? "text-bad" : "text-muted"}>{res}</span>
@@ -86,12 +86,13 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
                   <div className="text-muted">{m.date} · xG {m.xg}-{m.xga} · {(m.possession * 100).toFixed(0)}% poss</div>
                   <div style={{ color: s.styles[m.style].color }}>{s.styles[m.style].name}</div>
                   <div className="text-muted">vs <span style={{ color: s.styles[m.opp_style].color }}>{s.styles[m.opp_style].name}</span></div>
+                  <div className="mt-1 text-accent">Click to replay with live analysis →</div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
-        <p className="mt-2 text-[11px] text-muted">Box colour = {t.name}&apos;s style · dot = opponent&apos;s style</p>
+        <p className="mt-2 text-[11px] text-muted">Box colour = {t.name}&apos;s style · dot = opponent&apos;s style · click any match to replay it in the Live Lab</p>
       </Card>
 
       <h2 className="font-display mb-4 mt-12 text-2xl font-bold">Playbook: signature moves</h2>

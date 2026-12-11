@@ -37,6 +37,7 @@ export default function Home() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/gameplan" className="rounded-xl bg-accent px-5 py-3 font-semibold text-bg transition hover:brightness-110">Generate a GamePlan →</Link>
+              <Link href="/live" className="rounded-xl border border-line bg-panel px-5 py-3 font-semibold transition hover:border-accent"><span className="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-bad" />Live Lab: replay &amp; video AI</Link>
               <Link href="/matchups" className="rounded-xl border border-line bg-panel px-5 py-3 font-semibold transition hover:border-accent">Explore the matchup matrix</Link>
             </div>
           </div>
