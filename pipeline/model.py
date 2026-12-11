@@ -682,7 +682,7 @@ def main():
             for a, b2, c in td["network"]["edges"]:
                 edges[(a, b2)] += c
             shots.extend(td["shots"])
-            timeline.append({"date": r["date"], "opp": r["opp_name"], "opp_id": r["opp"], "home": r["home"],
+            timeline.append({"match_id": r["match_id"], "date": r["date"], "opp": r["opp_name"], "opp_id": r["opp"], "home": r["home"],
                              "gf": r["gf"], "ga": r["ga"], "style": r["style"], "opp_style": r["opp_style"],
                              "xg": round(r["f"]["xg"], 2), "xga": round(r["f"]["xga"], 2),
                              "formation": r["formation"], "possession": round(r["f"]["possession"], 3)})
@@ -760,6 +760,14 @@ def main():
         "teams": sorted(team_list, key=lambda r: (r["comp"], -r["ppg"])),
         "pca": {"explained": [round(float(v), 3) for v in pca.explained_variance_ratio_], "loadings": comp_loadings},
         "patterns": patterns,
+        "style_model": {
+            "features": STYLE_FEATURES,
+            "log1p": ["ppda"],
+            "per90": ["high_turnovers", "dribble_rate"],
+            "mean": [round(float(v), 6) for v in scaler.mean_],
+            "scale": [round(float(v), 6) for v in scaler.scale_],
+            "centroids": [[round(float(v), 5) for v in c] for c in cent],
+        },
         "model": {
             "classes": ["loss", "draw", "win"],
             "n_styles": N_STYLES,
@@ -772,6 +780,12 @@ def main():
             "prematch": pre_eval, "prematch_n_test": int(len(PX) - cut),
         },
     }
+    match_list = [{
+        "id": m["match_id"], "date": m["date"], "comp": m["competition"],
+        "home": m["home"]["name"], "away": m["away"]["name"], "hid": m["home"]["id"], "aid": m["away"]["id"],
+        "hs": m["home"]["score"], "as": m["away"]["score"],
+    } for m in sorted(matches, key=lambda m: (m["date"], m["match_id"]), reverse=True)]
+    (OUT / "matches.json").write_text(json.dumps(match_list, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     (OUT / "summary.json").write_text(json.dumps(summary, separators=(",", ":")), encoding="utf-8")
     print("styles:", [(s["name"], s["count"], s["adj_pts"]) for s in style_meta])
     print("patterns:", [(p["name"], p["count"]) for p in patterns])

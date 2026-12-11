@@ -10,6 +10,8 @@ Built on **1,551 matches**, **3,102 tactical fingerprints** and **36,419 shot-en
 |---|---|
 | **GamePlan AI** | Pick your team and an opponent. GamePlan simulates every style you could play against the opponent's real style mix and recommends the plan with the most expected points. It also writes a scouting brief. |
 | **Match Board** | Both teams' typical XIs on one pitch, with player cards (GamePlan ratings from per-90 percentiles), key 1v1 duels across the pitch, the midfield battle, and plain-English strengths, weaknesses and how to beat each side. |
+| **Live Lab: Match Replay** | Link any of the 1,551 games (or paste a StatsBomb match ID) and replay it on an animated pitch. You get a live score, stats, xG race, momentum, commentary, key moments to jump to, and **live AI style classification** with coaching notes as the game unfolds. Events stream straight from StatsBomb's open data. |
+| **Live Lab: Video Analysis** | Upload a match video or paste a direct video link. **In-browser computer vision** (TensorFlow.js COCO-SSD, tiled for small players) detects players and the ball, splits the teams by k-means on kit colour, tracks them, and builds a live 2D tactical board, heatmaps, width/depth/compactness, defensive line, formation estimate and possession. Optional 4-point pitch calibration (homography) gives real metres, and you can download a JSON report. Footage never leaves the browser. Includes an instant **simulated El Clásico tracking demo** and a real **Ajax v FC Utrecht** footage sample (Wikimedia Commons, CC BY 3.0). |
 | **Matchup Matrix** | Style-vs-style results, adjusted for team strength (Elo and xG), so it measures the tactics rather than the talent. Includes a counter-tactic cheat sheet, the teams that beat each style, and formation-vs-formation results. |
 | **Tactical Styles** | 7 archetypes found by unsupervised clustering of 17 tactical features (PPDA, press height, line height, directness, width, crossing, counter-attacks…). |
 | **Team dossiers** | Fingerprint radar, pass network, touch/press/defensive heatmaps, shot map, a match-by-match style timeline, signature moves, Achilles heel and tactical twins. |
@@ -52,5 +54,7 @@ npm run pipeline       # python pipeline/extract.py && python pipeline/model.py
 Styles are measured from how a team actually played in each match, so game state matters: teams that fall behind push forward. Matchup edges are associations, not proof of cause. Player ratings come only from event data. See the Model Lab page for details.
 
 ## Data & attribution
+
+Sample video: "Ajax v Utrecht Dec 2024 edited" via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ajax_v_Utrecht_Dec_2024_edited.webm), CC BY 3.0 (streamed, not redistributed).
 
 Data provided by **StatsBomb** under the [StatsBomb Open Data user agreement](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf). GamePlan is an independent project and is not affiliated with StatsBomb, any league, club or video game.

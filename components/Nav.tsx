@@ -5,6 +5,7 @@ import { useState } from "react";
 
 const LINKS = [
   { href: "/gameplan", label: "GamePlan AI" },
+  { href: "/live", label: "Live Lab" },
   { href: "/matchups", label: "Matchups" },
   { href: "/styles", label: "Styles" },
   { href: "/teams", label: "Teams" },

@@ -90,6 +90,7 @@ export type Summary = {
   teams: TeamSummary[];
   pca: { explained: number[]; loadings: { feature: string; w: number }[][] };
   patterns: Pattern[];
+  style_model: { features: string[]; log1p: string[]; per90: string[]; mean: number[]; scale: number[]; centroids: number[][] };
   model: {
     classes: string[];
     n_styles: number;
@@ -112,6 +113,7 @@ export type TeamDetail = TeamSummary & {
   network: { nodes: { pos: string; x: number; y: number; n: number }[]; edges: { a: string; b: string; n: number }[] };
   shots: [number, number, number, number, string][];
   timeline: {
+    match_id: number;
     date: string;
     opp: string;
     opp_id: number;
