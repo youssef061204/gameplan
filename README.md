@@ -55,6 +55,6 @@ Styles are measured from how a team actually played in each match, so game state
 
 ## Data & attribution
 
-Sample video: "Ajax v Utrecht Dec 2024 edited" via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ajax_v_Utrecht_Dec_2024_edited.webm), CC BY 3.0 (streamed, not redistributed).
+Sample video: "[FCUFAN] Ajax-FC Utrecht | Awayday" by FCUFAN via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ajax_v_Utrecht_Dec_2024_edited.webm), CC BY 3.0 (streamed, not redistributed).
 
 Data provided by **StatsBomb** under the [StatsBomb Open Data user agreement](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf). GamePlan is an independent project and is not affiliated with StatsBomb, any league, club or video game.

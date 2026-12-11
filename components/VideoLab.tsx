@@ -12,7 +12,7 @@ type Detector = { detect: (img: HTMLCanvasElement, max?: number, minScore?: numb
 
 const SAMPLE = {
   title: "Ajax v FC Utrecht, Eredivisie, Dec 2024 (fan footage from the stands)",
-  credit: "Wikimedia Commons, CC BY 3.0",
+  credit: "by FCUFAN via Wikimedia Commons, CC BY 3.0",
   page: "https://commons.wikimedia.org/wiki/File:Ajax_v_Utrecht_Dec_2024_edited.webm",
   sources: {
     "480p": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3e/Ajax_v_Utrecht_Dec_2024_edited.webm/Ajax_v_Utrecht_Dec_2024_edited.webm.480p.vp9.webm",
