@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #06080c;
+  --panel: #0c1118;
+  --panel2: #121a24;
+  --line: #1d2734;
+  --grid: #223042;
+  --text: #e8eef5;
+  --muted: #8a99ab;
+  --accent: #c6f432;
+  --accent2: #22d3ee;
+  --bad: #fb7185;
+  --pitch: #0a1912;
+  --pitch-stripe: rgba(255, 255, 255, 0.018);
+  --pitch-line: rgba(232, 238, 245, 0.28);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel2);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent2: var(--accent2);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html { color-scheme: dark; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.font-display { font-family: var(--font-display); }
+
+.bg-glow {
+  background:
+    radial-gradient(60rem 30rem at 10% -10%, rgba(198, 244, 50, 0.10), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 0%, rgba(34, 211, 238, 0.08), transparent 60%);
+}
+.grid-bg {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at top, black 20%, transparent 70%);
+}
+
+@keyframes draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+.draw-path { stroke-dasharray: 400; animation: draw 1.6s ease-out forwards; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .5s ease-out both; }
+
+select, input { background: var(--panel2); border: 1px solid var(--line); border-radius: .6rem; padding: .5rem .75rem; color: var(--text); }
+select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
