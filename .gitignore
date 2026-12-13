@@ -12,4 +12,4 @@ pipeline/touchline_cache/
 *.pt
 test-results/
 playwright-report/
-scripts/_shot.mjs
+scripts/_*.mjs

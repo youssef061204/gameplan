@@ -44,6 +44,7 @@ def main():
             "Computer-vision accuracy (mAP, HOTA, IDF1, metric position error) has not been benchmarked against labelled football video; SoccerNet and SoccerTrack require registration or large downloads.",
             "Pitch calibration is a manual 4-point homography for a static camera; moving broadcast cameras need recalibration.",
             "Ball height and body pose are not estimated; the 3D twin keeps the ball on the ground.",
+            "The provider's ball position is missing in 41% of game-2 frames (dead balls and tracking gaps); during gaps the engine keeps the last possessing team and detects no events.",
             "Shot and possession-change detection are weak (F1 0.58 and 0.46): shots lack height information and the turnover labels (RECOVERY) do not cover every change of control.",
             "The counterfactual simulator is over-optimistic about completion (91% predicted vs 85% observed) and its outcomes are model estimates, not facts.",
             "Formations are clustered from average depths and describe shape, not tactical instructions.",
