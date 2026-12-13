@@ -8,22 +8,33 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "pipeline": "python pipeline/extract.py && python pipeline/model.py"
+    "pipeline": "python pipeline/extract.py && python pipeline/model.py",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "eval": "tsx scripts/eval-live.ts",
+    "touchline": "python pipeline/touchline/prepare.py && python pipeline/touchline/train_forecast.py && python pipeline/touchline/train_pass.py && tsx scripts/eval-live.ts && python pipeline/touchline/scorecard.py",
+    "live-server": "python pipeline/touchline/live_server.py"
   },
   "dependencies": {
     "@tensorflow-models/coco-ssd": "^2.2.3",
     "@tensorflow/tfjs": "^4.22.0",
+    "hls.js": "^1.7.5",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "5.9"
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "vitest": "^3.2.7"
   }
 }

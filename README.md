@@ -8,6 +8,7 @@ Built on **1,551 matches**, **3,102 tactical fingerprints** and **36,419 shot-en
 
 | | |
 |---|---|
+| **Live Mode** | Track a match live: 3D digital twin, pitch control, trained forecasts, counterfactual simulation, grounded AI analyst. [Details below](#live-mode-touchline-engine). |
 | **GamePlan AI** | Pick your team and an opponent. GamePlan simulates every style you could play against the opponent's real style mix and recommends the plan with the most expected points. It also writes a scouting brief. |
 | **Match Board** | Both teams' typical XIs on one pitch, with player cards (GamePlan ratings from per-90 percentiles), key 1v1 duels across the pitch, the midfield battle, and plain-English strengths, weaknesses and how to beat each side. |
 | **Live Lab: Match Replay** | Link any of the 1,551 games (or paste a StatsBomb match ID) and replay it on an animated pitch. You get a live score, stats, xG race, momentum, commentary, key moments to jump to, and **live AI style classification** with coaching notes as the game unfolds. Events stream straight from StatsBomb's open data. |
@@ -18,6 +19,53 @@ Built on **1,551 matches**, **3,102 tactical fingerprints** and **36,419 shot-en
 | **Playbooks** | 14 attacking patterns mined by clustering resampled possession paths, each drawn on a pitch with its specialist teams. |
 | **Tactical DNA map** | PCA projection of every team's style. Teams close together play alike. |
 | **Model Lab** | Methodology, cross-validated metrics, and the honest results, including where tactics don't add predictive power. |
+
+## Live Mode (Touchline engine)
+
+`/livemode` tracks a match **as it happens** and rebuilds it as an interactive 3D digital twin. Every source feeds one causal engine, one frame at a time, so no model can see the future:
+
+| Source | Label in the UI | What produces the positions |
+|---|---|---|
+| Metrica Sports sample games 1–3 (25 Hz optical tracking) replayed on a wall clock | **SIMULATED LIVE** | the provider's tracking, not GamePlan vision |
+| Share a tab (an authorised broadcast), a camera / capture card, an HLS `.m3u8` or MP4 URL, a file | **LIVE INFERENCE** | in-browser COCO-SSD + tracker + homography |
+| WebSocket feed, e.g. `npm run live-server -- --source rtsp://...` on your GPU | **LIVE FEED** | YOLOv8 + ByteTrack (Python, CUDA) |
+
+**Match Centre:** 3D stadium twin with 7 cameras (broadcast, tactical, free, sideline, behind goal, follow, estimated player view), animated avatars driven by tracked speed and heading, trails, pass options, defensive lines, pitch control. DVR playback: pause, rewind and replay while the live edge keeps moving, then jump back to LIVE. Synced with the video for vision sources.
+**Tactical Lab:** Spearman (2018) pitch control, passing lanes from the trained pass model, defensive gaps, team shape, overloads, pass network, formations, line height over time.
+**Futures Arena:** trained multi-modal forecasts (6 futures per player, 1–5 s) with calibrated confidence circles; freeze a moment, drag players or shift a whole unit, and simulate any pass 400 times with physical constraints, interception, offside and xT value. Observed vs alternative.
+**Players:** distance, high-speed running, sprints, top speed, speed zones, heatmaps, passes and pressing from GamePlan's own event detection.
+**AI Analyst:** questions are routed to named tools over the tracking data; every answer cites timestamps (click to jump), player ids and measured values. Optional local LLM rephrasing via Ollama; no paid API.
+**Scorecard:** every number is measured on Metrica game 2, which no model was trained or tuned on.
+
+### Measured results (held-out match)
+
+| | Result |
+|---|---|
+| Forecast error at 3 s, players | constant velocity 3.14 m → **MLP-K 2.44 m** (deployed) / GRU-K 2.25 m; transformer 2.84 m (negative result) |
+| Forecast calibration | 90 % circles contain 92 % of positions at 3 s |
+| Pass completion model | **AUC 0.834**, Brier 0.104 (distance-only 0.610) on 1,137 held-out passes |
+| Completed-pass detection from tracking | precision 0.83, recall 0.78, **F1 0.81** (964 labels) |
+| Possession team accuracy | **95 %** at 1,221 annotated on-ball events |
+| Pitch control at completed-pass destinations | passing team controls 96 % of them |
+| Shot / possession-change detection | F1 0.58 / 0.46 (weak; see limitations) |
+| Latency | engine 0.009 ms/frame, pitch control 2.1 ms, forecast 3.3 ms (JS); GPU server ~17 fps on 1080p with 2×2 tiles (RTX 5050 laptop) |
+
+Reproduce everything (≈15 min on a laptop GPU, CPU works too):
+
+```bash
+pip install -r pipeline/touchline/requirements.txt
+npm run touchline      # prepare data, train forecasters + pass model, evaluate the live engine, write the scorecard
+npm test               # unit tests incl. PyTorch↔TypeScript parity and the no-lookahead guarantee
+npm run test:e2e       # Playwright: live clock, DVR, tabs, grounded analyst
+```
+
+Connect a real feed: `npm run live-server -- --source rtsp://camera/stream --calib calib.json` (also accepts a device index, an HLS URL or a file with `--realtime`), or `--replay 2` to stream a match over the network. Then **Source → Live tracking feed → ws://localhost:8765**. Calibration JSON: `{"image": [[x,y]×4], "pitch": [[X,Y]×4]}` with pitch metres centred on the centre spot.
+
+Frame schema (`touchline.gamestate/v1`, [lib/touchline/schema.ts](lib/touchline/schema.ts)): `{ t, period, agents: [{ id, team, x, y, conf, measured }], ball: { x, y, measured } | null }`. Identities are never guessed: vision tracks are anonymous (`T12`), and coasted positions through occlusions are flagged `measured: false`.
+
+**Limitations.** Only three public matches with full tracking were available, so models are small. The browser detector is generic (COCO), not football-trained; on handheld fan footage the GPU server finds ~4 players per frame but holds under one confirmed track. CV accuracy (mAP/HOTA/IDF1) has not been benchmarked on labelled football video. Calibration is a manual 4-point homography for a static camera. Ball height and body pose are not estimated. The pass simulator is over-optimistic (91 % predicted vs 85 % observed). Counterfactual outcomes are model estimates, not facts.
+
+Data: Metrica Sports sample data (github.com/metrica-sports/sample-data), acknowledged as requested. xT grid: Karun Singh (2018).
 
 ## How it works
 

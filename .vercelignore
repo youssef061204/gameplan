@@ -1,2 +1,5 @@
 pipeline/cache
 pipeline/*.log
+pipeline/touchline_cache
+*.pt
+tests
