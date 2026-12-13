@@ -1,0 +1,14 @@
+{
+ "clip": "ajax_1080p_part.webm from 400 s, 600 frames",
+ "weights": "yolov8s.pt",
+ "imgsz": 640,
+ "tiles": 2,
+ "hardware": "NVIDIA GeForce RTX 5050 Laptop GPU",
+ "fps": 16.8,
+ "latency_ms_p50": 44.0,
+ "latency_ms_p95": 58.9,
+ "mean_detections_on_grass": 4.0,
+ "mean_players_on_grass": 0.9,
+ "ball_candidate_share": 0.52,
+ "note": "Throughput and detection counts only, on handheld fan footage from the stands where players are ~15 px tall. Accuracy (mAP/HOTA/IDF1) needs labelled football video and is not reported; ball candidates are unverified."
+}

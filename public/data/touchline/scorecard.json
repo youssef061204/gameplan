@@ -1,0 +1,719 @@
+{
+ "summary": "All numbers below are measured on Metrica Sports sample game 2, which no model was trained or tuned on. The live engine is evaluated by streaming that match through the exact TypeScript code the browser runs, one frame at a time, and comparing its output with the provider's event annotations.",
+ "datasets": [
+  {
+   "name": "Metrica Sports sample data (3 matches)",
+   "use": "25 Hz optical tracking of all 22 players and the ball with synchronised events. Training (games 1, 3), held-out test (game 2), simulated-live playback.",
+   "license": "Public sample data; source acknowledged as requested by Metrica."
+  },
+  {
+   "name": "Expected threat grid (Karun Singh, 2018)",
+   "use": "Open 12x8 xT surface used to value passing options and simulated outcomes.",
+   "license": "Published openly by the author; cited."
+  },
+  {
+   "name": "Ajax v FC Utrecht fan footage",
+   "use": "Sample real video for in-browser and GPU computer vision.",
+   "license": "FCUFAN via Wikimedia Commons, CC BY 3.0; streamed, not redistributed."
+  }
+ ],
+ "hardware": "NVIDIA GeForce RTX 5050 Laptop GPU, Intel64 Family 6 Model 183 Stepping 1, GenuineIntel, Python 3.14.3",
+ "forecast": {
+  "split": {
+   "train": [
+    "metrica-g1",
+    "metrica-g3 (first 85% of each half)"
+   ],
+   "val": [
+    "metrica-g3 (last 15% of each half)"
+   ],
+   "test": [
+    "metrica-g2 (held out)"
+   ],
+   "frozen": "split fixed before any model was trained",
+   "samples": {
+    "train": 600676,
+    "val": 47954,
+    "test": 126478
+   }
+  },
+  "clock": {
+   "hz": 5.0,
+   "history_s": 1.4000000000000001,
+   "horizons_s": [
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  "device": "cuda",
+  "seed": 7,
+  "models": {
+   "CP": {
+    "players": {
+     "n": 123946,
+     "ade1": 1.031,
+     "fde1": 1.709,
+     "ade2": 1.857,
+     "fde2": 3.316,
+     "ade3": 2.643,
+     "fde3": 4.793,
+     "ade5": 4.087,
+     "fde5": 7.382
+    },
+    "ball": {
+     "n": 2532,
+     "ade1": 3.951,
+     "fde1": 6.425,
+     "ade2": 6.854,
+     "fde2": 11.83,
+     "ade3": 9.435,
+     "fde3": 16.307,
+     "ade5": 13.826,
+     "fde5": 23.424
+    }
+   },
+   "CV": {
+    "players": {
+     "n": 123946,
+     "ade1": 0.284,
+     "fde1": 0.563,
+     "ade2": 0.743,
+     "fde2": 1.687,
+     "ade3": 1.342,
+     "fde3": 3.141,
+     "ade5": 2.802,
+     "fde5": 6.583
+    },
+    "ball": {
+     "n": 2532,
+     "ade1": 2.453,
+     "fde1": 4.806,
+     "ade2": 5.847,
+     "fde2": 12.271,
+     "ade3": 9.506,
+     "fde3": 19.837,
+     "ade5": 17.003,
+     "fde5": 35.223
+    }
+   },
+   "DCV": {
+    "players": {
+     "n": 123946,
+     "ade1": 0.301,
+     "fde1": 0.593,
+     "ade2": 0.769,
+     "fde2": 1.713,
+     "ade3": 1.345,
+     "fde3": 3.029,
+     "ade5": 2.612,
+     "fde5": 5.707
+    },
+    "ball": {
+     "n": 2532,
+     "ade1": 2.405,
+     "fde1": 4.574,
+     "ade2": 5.283,
+     "fde2": 10.442,
+     "ade3": 8.047,
+     "fde3": 15.547,
+     "ade5": 12.954,
+     "fde5": 23.845
+    }
+   },
+   "KF": {
+    "players": {
+     "n": 123946,
+     "ade1": 0.292,
+     "fde1": 0.567,
+     "ade2": 0.748,
+     "fde2": 1.688,
+     "ade3": 1.345,
+     "fde3": 3.141,
+     "ade5": 2.804,
+     "fde5": 6.584
+    },
+    "ball": {
+     "n": 2532,
+     "ade1": 2.584,
+     "fde1": 4.925,
+     "ade2": 5.96,
+     "fde2": 12.346,
+     "ade3": 9.603,
+     "fde3": 19.897,
+     "ade5": 17.094,
+     "fde5": 35.319
+    },
+    "params": {
+     "q": 8.0,
+     "r": 0.01
+    }
+   },
+   "MLP-K": {
+    "players": {
+     "n": 123946,
+     "ade1": 0.202,
+     "fde1": 0.4,
+     "ade2": 0.553,
+     "fde2": 1.294,
+     "ade3": 1.026,
+     "fde3": 2.444,
+     "ade5": 2.13,
+     "fde5": 4.87,
+     "minade1": 0.119,
+     "minfde1": 0.217,
+     "minade2": 0.301,
+     "minfde2": 0.652,
+     "minade3": 0.547,
+     "minfde3": 1.202,
+     "minade5": 1.136,
+     "minfde5": 2.375
+    },
+    "ball": {
+     "n": 2532,
+     "ade1": 2.13,
+     "fde1": 3.994,
+     "ade2": 4.713,
+     "fde2": 9.451,
+     "ade3": 7.273,
+     "fde3": 14.219,
+     "ade5": 11.731,
+     "fde5": 21.394,
+     "minade1": 1.376,
+     "minfde1": 2.237,
+     "minade2": 2.596,
+     "minfde2": 4.179,
+     "minade3": 3.742,
+     "minfde3": 5.805,
+     "minade5": 5.841,
+     "minfde5": 8.686
+    },
+    "coverage": {
+     "players": {
+      "0.5": {
+       "1": 0.591,
+       "2": 0.58,
+       "3": 0.574,
+       "5": 0.568
+      },
+      "0.9": {
+       "1": 0.924,
+       "2": 0.922,
+       "3": 0.922,
+       "5": 0.922
+      }
+     },
+     "ball": {
+      "0.5": {
+       "1": 0.496,
+       "2": 0.491,
+       "3": 0.498,
+       "5": 0.522
+      },
+      "0.9": {
+       "1": 0.904,
+       "2": 0.925,
+       "3": 0.927,
+       "5": 0.91
+      }
+     }
+    },
+    "latency_ms_per_frame_cpu_torch": 0.707
+   },
+   "GRU-K": {
+    "players": {
+     "n": 123946,
+     "ade1": 0.16,
+     "fde1": 0.325,
+     "ade2": 0.466,
+     "fde2": 1.133,
+     "ade3": 0.906,
+     "fde3": 2.248,
+     "ade5": 1.98,
+     "fde5": 4.689,
+     "minade1": 0.093,
+     "minfde1": 0.173,
+     "minade2": 0.252,
+     "minfde2": 0.567,
+     "minade3": 0.481,
+     "minfde3": 1.103,
+     "minade5": 1.054,
+     "minfde5": 2.287
+    },
+    "ball": {
+     "n": 2532,
+     "ade1": 1.96,
+     "fde1": 3.756,
+     "ade2": 4.405,
+     "fde2": 8.88,
+     "ade3": 6.858,
+     "fde3": 13.588,
+     "ade5": 11.263,
+     "fde5": 20.904,
+     "minade1": 1.268,
+     "minfde1": 2.117,
+     "minade2": 2.474,
+     "minfde2": 4.063,
+     "minade3": 3.608,
+     "minfde3": 5.715,
+     "minade5": 5.723,
+     "minfde5": 8.512
+    }
+   },
+   "TRF-K": {
+    "players": {
+     "n": 68926,
+     "ade1": 0.231,
+     "fde1": 0.451,
+     "ade2": 0.631,
+     "fde2": 1.489,
+     "ade3": 1.183,
+     "fde3": 2.842,
+     "ade5": 2.477,
+     "fde5": 5.69,
+     "minade1": 0.149,
+     "minfde1": 0.253,
+     "minade2": 0.365,
+     "minfde2": 0.79,
+     "minade3": 0.668,
+     "minfde3": 1.487,
+     "minade5": 1.407,
+     "minfde5": 2.954
+    },
+    "ball": {
+     "n": 2532,
+     "ade1": 2.277,
+     "fde1": 4.12,
+     "ade2": 4.741,
+     "fde2": 9.185,
+     "ade3": 7.128,
+     "fde3": 13.606,
+     "ade5": 11.26,
+     "fde5": 20.157,
+     "minade1": 1.606,
+     "minfde1": 2.51,
+     "minade2": 2.797,
+     "minfde2": 4.276,
+     "minade3": 3.862,
+     "minfde3": 5.769,
+     "minade5": 5.904,
+     "minfde5": 8.49
+    },
+    "note": "evaluated on the same test match; sample set differs slightly (frame-level, agents present at t)"
+   }
+  },
+  "seconds": 1247.0
+ },
+ "pass": {
+  "train_n": 2372,
+  "test_n": 1137,
+  "train_rate": 0.808,
+  "test_rate": 0.848,
+  "target_estimation_accuracy": 0.815,
+  "features": [
+   "dist",
+   "fwd",
+   "tx",
+   "aty",
+   "press",
+   "tgt_opp",
+   "lane_min",
+   "lane_n",
+   "margin"
+  ],
+  "models": {
+   "base rate": {
+    "auc": 0.5,
+    "brier": 0.1306,
+    "logloss": 0.4319,
+    "ece": 0.0401,
+    "reliability": [
+     {
+      "lo": 0.8,
+      "hi": 0.9,
+      "n": 1137,
+      "pred": 0.808,
+      "obs": 0.848
+     }
+    ]
+   },
+   "distance only": {
+    "auc": 0.61,
+    "brier": 0.1277,
+    "logloss": 0.4226,
+    "ece": 0.0372,
+    "reliability": [
+     {
+      "lo": 0.6,
+      "hi": 0.7,
+      "n": 3,
+      "pred": 0.67,
+      "obs": 0.667
+     },
+     {
+      "lo": 0.7,
+      "hi": 0.8,
+      "n": 290,
+      "pred": 0.778,
+      "obs": 0.772
+     },
+     {
+      "lo": 0.8,
+      "hi": 0.9,
+      "n": 844,
+      "pred": 0.826,
+      "obs": 0.874
+     }
+    ]
+   },
+   "physics margin only": {
+    "auc": 0.803,
+    "brier": 0.1071,
+    "logloss": 0.3538,
+    "ece": 0.0432,
+    "reliability": [
+     {
+      "lo": 0.1,
+      "hi": 0.2,
+      "n": 4,
+      "pred": 0.186,
+      "obs": 0.25
+     },
+     {
+      "lo": 0.2,
+      "hi": 0.3,
+      "n": 8,
+      "pred": 0.25,
+      "obs": 0.25
+     },
+     {
+      "lo": 0.3,
+      "hi": 0.4,
+      "n": 12,
+      "pred": 0.341,
+      "obs": 0.583
+     },
+     {
+      "lo": 0.4,
+      "hi": 0.5,
+      "n": 19,
+      "pred": 0.449,
+      "obs": 0.474
+     },
+     {
+      "lo": 0.5,
+      "hi": 0.6,
+      "n": 33,
+      "pred": 0.562,
+      "obs": 0.364
+     },
+     {
+      "lo": 0.6,
+      "hi": 0.7,
+      "n": 64,
+      "pred": 0.655,
+      "obs": 0.562
+     },
+     {
+      "lo": 0.7,
+      "hi": 0.8,
+      "n": 167,
+      "pred": 0.758,
+      "obs": 0.76
+     },
+     {
+      "lo": 0.8,
+      "hi": 0.9,
+      "n": 487,
+      "pred": 0.858,
+      "obs": 0.895
+     },
+     {
+      "lo": 0.9,
+      "hi": 1.0,
+      "n": 343,
+      "pred": 0.932,
+      "obs": 0.974
+     }
+    ]
+   },
+   "logistic (deployed)": {
+    "auc": 0.834,
+    "brier": 0.1041,
+    "logloss": 0.3365,
+    "ece": 0.0509,
+    "reliability": [
+     {
+      "lo": 0.1,
+      "hi": 0.2,
+      "n": 5,
+      "pred": 0.162,
+      "obs": 0.6
+     },
+     {
+      "lo": 0.2,
+      "hi": 0.3,
+      "n": 9,
+      "pred": 0.259,
+      "obs": 0.444
+     },
+     {
+      "lo": 0.3,
+      "hi": 0.4,
+      "n": 18,
+      "pred": 0.359,
+      "obs": 0.389
+     },
+     {
+      "lo": 0.4,
+      "hi": 0.5,
+      "n": 42,
+      "pred": 0.453,
+      "obs": 0.524
+     },
+     {
+      "lo": 0.5,
+      "hi": 0.6,
+      "n": 59,
+      "pred": 0.557,
+      "obs": 0.424
+     },
+     {
+      "lo": 0.6,
+      "hi": 0.7,
+      "n": 86,
+      "pred": 0.657,
+      "obs": 0.791
+     },
+     {
+      "lo": 0.7,
+      "hi": 0.8,
+      "n": 163,
+      "pred": 0.753,
+      "obs": 0.712
+     },
+     {
+      "lo": 0.8,
+      "hi": 0.9,
+      "n": 259,
+      "pred": 0.857,
+      "obs": 0.896
+     },
+     {
+      "lo": 0.9,
+      "hi": 1.0,
+      "n": 496,
+      "pred": 0.953,
+      "obs": 0.982
+     }
+    ]
+   },
+   "gradient boosting": {
+    "auc": 0.834,
+    "brier": 0.1064,
+    "logloss": 0.334,
+    "ece": 0.0277,
+    "reliability": [
+     {
+      "lo": 0.1,
+      "hi": 0.2,
+      "n": 5,
+      "pred": 0.168,
+      "obs": 0.6
+     },
+     {
+      "lo": 0.2,
+      "hi": 0.3,
+      "n": 27,
+      "pred": 0.259,
+      "obs": 0.519
+     },
+     {
+      "lo": 0.3,
+      "hi": 0.4,
+      "n": 33,
+      "pred": 0.354,
+      "obs": 0.455
+     },
+     {
+      "lo": 0.4,
+      "hi": 0.5,
+      "n": 59,
+      "pred": 0.451,
+      "obs": 0.525
+     },
+     {
+      "lo": 0.5,
+      "hi": 0.6,
+      "n": 61,
+      "pred": 0.552,
+      "obs": 0.656
+     },
+     {
+      "lo": 0.6,
+      "hi": 0.7,
+      "n": 78,
+      "pred": 0.65,
+      "obs": 0.654
+     },
+     {
+      "lo": 0.7,
+      "hi": 0.8,
+      "n": 119,
+      "pred": 0.751,
+      "obs": 0.765
+     },
+     {
+      "lo": 0.8,
+      "hi": 0.9,
+      "n": 160,
+      "pred": 0.857,
+      "obs": 0.881
+     },
+     {
+      "lo": 0.9,
+      "hi": 1.0,
+      "n": 595,
+      "pred": 0.967,
+      "obs": 0.971
+     }
+    ]
+   }
+  },
+  "coefficients": {
+   "dist": -0.178,
+   "fwd": -0.468,
+   "tx": 0.087,
+   "aty": 0.167,
+   "press": 0.079,
+   "tgt_opp": 0.596,
+   "lane_min": 0.472,
+   "lane_n": -0.385,
+   "margin": 0.064
+  }
+ },
+ "live": {
+  "game": "metrica-g2",
+  "split": "test",
+  "frames": 56462,
+  "hz": 10,
+  "throughput": {
+   "wall_s": 0.661,
+   "frames_per_s": 85432,
+   "ingest_ms_mean": 0.009,
+   "ingest_ms_p95": 0.021,
+   "ingest_ms_p99": 0.118
+  },
+  "detection": {
+   "passes_completed": {
+    "gt": 964,
+    "detected": 904,
+    "tp": 753,
+    "precision": 0.833,
+    "recall": 0.781,
+    "f1": 0.806
+   },
+   "passes_completed_any_player": {
+    "gt": 964,
+    "detected": 904,
+    "tp": 762,
+    "precision": 0.843,
+    "recall": 0.79,
+    "f1": 0.816
+   },
+   "shots": {
+    "gt": 24,
+    "detected": 42,
+    "tp": 19,
+    "precision": 0.452,
+    "recall": 0.792,
+    "f1": 0.576
+   },
+   "possession_changes": {
+    "gt": 248,
+    "detected": 575,
+    "tp": 190,
+    "precision": 0.33,
+    "recall": 0.766,
+    "f1": 0.462
+   },
+   "note": "Greedy one-to-one matching, same team; passes also require the same passer (\u00b11.0 s on pass start). Possession changes are matched to provider RECOVERY events (\u00b12 s). Pressing, counters and progressive runs have no labels in this dataset and are not evaluated."
+  },
+  "possession_accuracy": {
+   "n": 1221,
+   "accuracy": 0.95,
+   "note": "Engine's possessing team vs the team of the annotated on-ball event (PASS / BALL LOST / SHOT), at the event frame."
+  },
+  "pitch_control": {
+   "n": 400,
+   "mean_control_at_completed_pass_destination": 0.882,
+   "share_above_half": 0.958,
+   "ms_p50": 2.118,
+   "ms_p95": 2.766,
+   "grid": "32x21"
+  },
+  "pass_outcome": {
+   "n": 574,
+   "completion_rate": 0.852,
+   "simulator": {
+    "auc": 0.758,
+    "brier": 0.125,
+    "mean_pred": 0.915
+   },
+   "pass_model_js": {
+    "auc": 0.848,
+    "brier": 0.102
+   },
+   "note": "Held-out passes (every other one). Simulator = 120 stochastic rollouts per pass from the observed state; intended receiver as annotated (completed) or best-aligned teammate (failed)."
+  },
+  "forecast_js_ms_per_frame": 3.254,
+  "counts": {
+   "pass": 904,
+   "pass-failed": 250,
+   "possession-change": 575,
+   "shot": 42,
+   "interception": 250,
+   "tackle": 325,
+   "press": 65,
+   "counter": 27,
+   "progressive-run": 70
+  }
+ },
+ "cv": {
+  "clip": "ajax_1080p_part.webm from 400 s, 600 frames",
+  "weights": "yolov8s.pt",
+  "imgsz": 640,
+  "tiles": 2,
+  "hardware": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "fps": 16.8,
+  "latency_ms_p50": 44.0,
+  "latency_ms_p95": 58.9,
+  "mean_detections_on_grass": 4.0,
+  "mean_players_on_grass": 0.9,
+  "ball_candidate_share": 0.52,
+  "note": "Throughput and detection counts only, on handheld fan footage from the stands where players are ~15 px tall. Accuracy (mAP/HOTA/IDF1) needs labelled football video and is not reported; ball candidates are unverified."
+ },
+ "limitations": [
+  "Tracking in simulated-live mode comes from the provider (Metrica), not from GamePlan's vision; it is labelled SIMULATED LIVE everywhere.",
+  "Only three public matches with full tracking exist in the sources used, so models are small and results may not transfer to other leagues.",
+  "The in-browser detector is a generic COCO model, not football-trained: distant players and the ball are often missed in wide shots.",
+  "Computer-vision accuracy (mAP, HOTA, IDF1, metric position error) has not been benchmarked against labelled football video; SoccerNet and SoccerTrack require registration or large downloads.",
+  "Pitch calibration is a manual 4-point homography for a static camera; moving broadcast cameras need recalibration.",
+  "Ball height and body pose are not estimated; the 3D twin keeps the ball on the ground.",
+  "Shot and possession-change detection are weak (F1 0.58 and 0.46): shots lack height information and the turnover labels (RECOVERY) do not cover every change of control.",
+  "The counterfactual simulator is over-optimistic about completion (91% predicted vs 85% observed) and its outcomes are model estimates, not facts.",
+  "Formations are clustered from average depths and describe shape, not tactical instructions.",
+  "The multi-agent transformer underperformed the GRU and MLP on this little data; more matches would be needed to test it fairly."
+ ],
+ "reproduce": [
+  "pip install -r pipeline/touchline/requirements.txt   # torch (CUDA optional), numpy, scikit-learn",
+  "python pipeline/touchline/prepare.py                 # download Metrica data, build 10 Hz chunks",
+  "python pipeline/touchline/train_forecast.py          # baselines + MLP-K / GRU-K / TRF-K, seed 7",
+  "python pipeline/touchline/train_pass.py              # pass model",
+  "npx tsx scripts/eval-live.ts                         # deployed engine on the held-out match",
+  "python pipeline/touchline/bench_cv.py                # GPU vision throughput (optional)",
+  "python pipeline/touchline/scorecard.py               # this page",
+  "npm test                                              # unit + parity tests"
+ ]
+}

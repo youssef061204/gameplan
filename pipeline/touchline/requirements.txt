@@ -1,0 +1,9 @@
+# TOUCHLINE research pipeline + GPU live server (Python 3.10+)
+numpy
+scikit-learn
+torch            # CUDA build recommended: pip install torch --index-url https://download.pytorch.org/whl/cu128
+torchvision
+opencv-python    # live server only
+ultralytics      # live server only (YOLO + ByteTrack); reinstall the CUDA torch afterwards if it swaps it for a CPU build
+lap
+websockets       # live server only

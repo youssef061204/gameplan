@@ -3,7 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-const LINKS = [
+const LINKS: { href: string; label: string; live?: boolean }[] = [
+  { href: "/livemode", label: "Live Mode", live: true },
   { href: "/gameplan", label: "GamePlan AI" },
   { href: "/live", label: "Live Lab" },
   { href: "/matchups", label: "Matchups" },
@@ -25,10 +26,11 @@ export function Nav() {
         </Link>
         <nav className="hidden gap-1 md:flex">
           {LINKS.map((l) => {
-            const active = path.startsWith(l.href);
+            const active = path === l.href || path.startsWith(l.href + "/");
             return (
               <Link key={l.href} href={l.href}
-                className={`rounded-lg px-3 py-1.5 text-sm transition ${active ? "bg-panel2 text-text" : "text-muted hover:text-text"}`}>
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition ${active ? "bg-panel2 text-text" : "text-muted hover:text-text"}`}>
+                {l.live && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-bad" />}
                 {l.label}
               </Link>
             );

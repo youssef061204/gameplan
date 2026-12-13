@@ -26,6 +26,10 @@ export function LiveLab({ s }: { s: Summary }) {
   };
   return (
     <div className="space-y-5">
+      <a href="/livemode" className="flex items-center justify-between gap-3 rounded-2xl border border-bad/40 bg-bad/5 px-4 py-3 text-sm hover:border-bad">
+        <span><b className="text-bad">Live Mode</b> <span className="text-muted">tracks a match as it happens: 3D digital twin, pitch control, forecasts and counterfactuals.</span></span>
+        <span className="font-semibold text-text">Open →</span>
+      </a>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {([
           ["replay", "Match Replay", "Link any of 1,551 games and replay it with live stats, xG race, momentum, commentary and AI style detection."],

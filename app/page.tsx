@@ -37,7 +37,7 @@ export default function Home() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/gameplan" className="rounded-xl bg-accent px-5 py-3 font-semibold text-bg transition hover:brightness-110">Generate a GamePlan →</Link>
-              <Link href="/live" className="rounded-xl border border-line bg-panel px-5 py-3 font-semibold transition hover:border-accent"><span className="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-bad" />Live Lab: replay &amp; video AI</Link>
+              <Link href="/livemode" className="rounded-xl border border-line bg-panel px-5 py-3 font-semibold transition hover:border-accent"><span className="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-bad" />Live Mode: track a match live</Link>
               <Link href="/matchups" className="rounded-xl border border-line bg-panel px-5 py-3 font-semibold transition hover:border-accent">Explore the matchup matrix</Link>
             </div>
           </div>
@@ -53,6 +53,14 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <Link href="/livemode" className="group mb-6 block overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-accent/60">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 p-5">
+          <span className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-bad"><span className="h-2 w-2 animate-pulse rounded-full bg-bad" />NEW · LIVE MODE</span>
+          <p className="min-w-0 flex-1 text-sm text-muted"><b className="text-text">Track a match as it happens.</b> A 3D digital twin rebuilt from live tracking or your own video, with pitch control, trained 1–5 s movement forecasts, counterfactual pass simulation and a grounded analyst. Every number is measured on a held-out match.</p>
+          <span className="text-sm font-semibold text-accent transition group-hover:translate-x-1">Go live →</span>
+        </div>
+      </Link>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Leagues" value={s.meta.competitions.length} hint={s.meta.competitions.join(" · ")} />

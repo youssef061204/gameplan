@@ -1,0 +1,87 @@
+{
+ "game": "metrica-g2",
+ "split": "test",
+ "frames": 56462,
+ "hz": 10,
+ "throughput": {
+  "wall_s": 0.661,
+  "frames_per_s": 85432,
+  "ingest_ms_mean": 0.009,
+  "ingest_ms_p95": 0.021,
+  "ingest_ms_p99": 0.118
+ },
+ "detection": {
+  "passes_completed": {
+   "gt": 964,
+   "detected": 904,
+   "tp": 753,
+   "precision": 0.833,
+   "recall": 0.781,
+   "f1": 0.806
+  },
+  "passes_completed_any_player": {
+   "gt": 964,
+   "detected": 904,
+   "tp": 762,
+   "precision": 0.843,
+   "recall": 0.79,
+   "f1": 0.816
+  },
+  "shots": {
+   "gt": 24,
+   "detected": 42,
+   "tp": 19,
+   "precision": 0.452,
+   "recall": 0.792,
+   "f1": 0.576
+  },
+  "possession_changes": {
+   "gt": 248,
+   "detected": 575,
+   "tp": 190,
+   "precision": 0.33,
+   "recall": 0.766,
+   "f1": 0.462
+  },
+  "note": "Greedy one-to-one matching, same team; passes also require the same passer (±1.0 s on pass start). Possession changes are matched to provider RECOVERY events (±2 s). Pressing, counters and progressive runs have no labels in this dataset and are not evaluated."
+ },
+ "possession_accuracy": {
+  "n": 1221,
+  "accuracy": 0.95,
+  "note": "Engine's possessing team vs the team of the annotated on-ball event (PASS / BALL LOST / SHOT), at the event frame."
+ },
+ "pitch_control": {
+  "n": 400,
+  "mean_control_at_completed_pass_destination": 0.882,
+  "share_above_half": 0.958,
+  "ms_p50": 2.118,
+  "ms_p95": 2.766,
+  "grid": "32x21"
+ },
+ "pass_outcome": {
+  "n": 574,
+  "completion_rate": 0.852,
+  "simulator": {
+   "auc": 0.758,
+   "brier": 0.125,
+   "mean_pred": 0.915
+  },
+  "pass_model_js": {
+   "auc": 0.848,
+   "brier": 0.102
+  },
+  "note": "Held-out passes (every other one). Simulator = 120 stochastic rollouts per pass from the observed state; intended receiver as annotated (completed) or best-aligned teammate (failed)."
+ },
+ "forecast_js_ms_per_frame": 3.254,
+ "counts": {
+  "pass": 904,
+  "pass-failed": 250,
+  "possession-change": 575,
+  "shot": 42,
+  "interception": 250,
+  "tackle": 325,
+  "press": 65,
+  "counter": 27,
+  "progressive-run": 70
+ }
+}

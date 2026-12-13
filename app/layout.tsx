@@ -21,7 +21,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <p>
             GamePlan. Data:{" "}
             <a className="underline hover:text-text" href="https://github.com/statsbomb/open-data" target="_blank" rel="noreferrer">StatsBomb Open Data</a>
-            {" "}(Big-5 leagues, 2015/16). Not affiliated with StatsBomb or any club.
+            {" "}(Big-5 leagues, 2015/16). Live Mode tracking:{" "}
+            <a className="underline hover:text-text" href="https://github.com/metrica-sports/sample-data" target="_blank" rel="noreferrer">Metrica Sports sample data</a>. Not affiliated with StatsBomb, Metrica Sports or any club.
           </p>
         </footer>
       </body>
