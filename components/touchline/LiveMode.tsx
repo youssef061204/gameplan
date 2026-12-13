@@ -83,7 +83,11 @@ export function LiveMode() {
     play.current = { live: true, t: 0, playing: true, speed: play.current.speed };
     feed.start(
       (f) => { engineRef.current?.ingest(f); },
-      (i) => { engineRef.current = new LiveEngine(i, feed.kind); setInfo(i); },
+      (i) => {
+        engineRef.current = new LiveEngine(i, feed.kind);
+        (window as unknown as { __touchline?: LiveEngine }).__touchline = engineRef.current; // inspection hook for tests
+        setInfo(i);
+      },
       (s) => setStatus({ ...s }),
     );
   }, []);

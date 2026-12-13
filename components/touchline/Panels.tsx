@@ -145,7 +145,16 @@ export function FuturesArena({ engine, frame: liveFrame, models, selected, onSel
     return nxt ? { pending: false as const, ev: nxt } : { pending: false as const, ev: null };
   }, [engine, frame.t, holder, engine.version]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const freeze = () => { onFreeze(); setFrozen(liveFrame); };
+  // freeze on the latest moment (within 30 s) where a player actually had the ball
+  const freeze = () => {
+    onFreeze();
+    let f = liveFrame;
+    for (let i = liveFrame.i; i >= 0 && liveFrame.t - engine.timeAt(i) <= 30; i--) {
+      const g = engine.frameAt(i);
+      if (g.possession.playerId) { f = g; break; }
+    }
+    setFrozen(f);
+  };
   return (
     <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
       <div className="space-y-3">
@@ -177,7 +186,7 @@ export function FuturesArena({ engine, frame: liveFrame, models, selected, onSel
       </div>
       <aside className="space-y-3">
         <Box title={holder ? `Decision: ${label(engine, holder.id)} on the ball` : "Decision"}>
-          {!holder && <p className="text-sm text-muted">No player is in control of the ball at this moment. Scrub to a moment where someone has it, then freeze.</p>}
+          {!holder && <p className="text-sm text-muted">The ball is in flight or loose right now. Press “Freeze this moment” to snap to the latest moment a player had it.</p>}
           {holder && (
             <div className="space-y-1">
               <div className="grid grid-cols-[1fr_auto_auto_auto] gap-x-3 text-[10px] uppercase tracking-wider text-muted"><span>Option</span><span>Complete</span><span>xT gain</span><span>Value</span></div>
