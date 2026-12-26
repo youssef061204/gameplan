@@ -1,5 +1,14 @@
 # GamePlan ⚽🧠
 
+## The Decision
+
+Freeze six real football attacks and choose the next pass. Watch the recorded outcome, compare estimated passing lanes, then reshape the defence and rerun 1,000 physics trials. Open analysis beside the live pitch or find a team in the Scout directory.
+
+![Decision studio](artifacts/decision/01-decision.png)
+
+[Watch the application demonstration](artifacts/decision/decision-demo.webm) ? [Verification and benchmarks](docs/decision-verification.md) ? [Receiver-choice evaluation](docs/decision-evaluation.md)
+
+
 **Machine-learned soccer tactics intelligence.** GamePlan reads every pass, press and shot from Europe's top leagues. It discovers the tactical styles teams actually play, measures which styles beat which, and generates a game plan against any opponent.
 
 Built on **1,551 matches**, **3,102 tactical fingerprints** and **36,419 shot-ending attacking moves** from [StatsBomb Open Data](https://github.com/statsbomb/open-data) (Big-5 leagues, 2015/16).
@@ -106,3 +115,9 @@ Styles are measured from how a team actually played in each match, so game state
 Sample video: "[FCUFAN] Ajax-FC Utrecht | Awayday" by FCUFAN via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ajax_v_Utrecht_Dec_2024_edited.webm), CC BY 3.0 (streamed, not redistributed).
 
 Data provided by **StatsBomb** under the [StatsBomb Open Data user agreement](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf). GamePlan is an independent project and is not affiliated with StatsBomb, any league, club or video game.
+
+## The Decision
+
+Open the home page for six historical match decisions from Metrica Game 2. Select a receiver, reveal the recorded play, and change the outfield defensive line to run 1,000 seeded counterfactual pass trials in a browser worker. The original overview is available at /overview.
+
+Generate the scenario files from the committed 10 Hz tracking chunks with npm run decisions:prepare. The generator initializes each decision using only the preceding eight seconds of tracking and validates the detected ball carrier and available receivers. The outcome comes from the provider's annotations. The calibrated pass model and physics simulator report distinct estimates, and the latter's possession retention includes recovered loose balls.

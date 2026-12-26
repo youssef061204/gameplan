@@ -20,7 +20,7 @@ export default function Lab() {
   ];
   return (
     <div>
-      <PageHeader kicker="Transparency" title="Model Lab">
+      <PageHeader kicker="Research" title="Model Lab">
         How GamePlan works, how well it does, and where it falls short.
       </PageHeader>
 
@@ -31,6 +31,10 @@ export default function Lab() {
         <Stat label="Team-matches clustered" value={s.meta.team_matches.toLocaleString()} />
       </div>
 
+      <section className="research-decisions">
+        <div><p className="decision-kicker">METRICA GAME 2 ? HELD-OUT</p><h2>Receiver choice</h2><p>686 eligible passes from 964 annotated passes. The detected ball carrier and playable receiver must match the causal tracking frame. The nearest teammate is a strong baseline.</p></div>
+        <div className="research-chart">{[{name:"Expected net threat",one:19.97,three:62.68},{name:"Shortest pass",one:30.76,three:71.87},{name:"Estimated completion",one:3.94,three:48.69}].map(row=><div key={row.name}><p>{row.name}<span>{row.one.toFixed(1)}% / {row.three.toFixed(1)}%</span></p><div className="research-track"><i style={{width:row.three+"%"}}/><b style={{width:row.one+"%"}}/></div></div>)}<small>Top 1 (citron) ? Top 3 (green)</small></div>
+      </section>
       <h2 className="font-display mb-4 mt-12 text-2xl font-bold">Pipeline</h2>
       <ol className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
         {steps.map(([t, d], i) => (

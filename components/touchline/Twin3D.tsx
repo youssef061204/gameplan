@@ -5,9 +5,10 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { LiveEngine } from "@/lib/touchline/engine";
 import type { Agent, GameFrame } from "@/lib/touchline/schema";
 import type { Forecast, PassOption, PCGrid } from "@/lib/touchline/models";
+import { decisionShot, type DecisionCamera } from "@/lib/decision/camera";
 import { frameAtTime } from "@/lib/touchline/view";
 
-export type CameraMode = "broadcast" | "tactical" | "free" | "follow" | "sideline" | "goal" | "pov";
+export type CameraMode = "broadcast" | "tactical" | "free" | "follow" | "sideline" | "goal" | "pov" | "decision";
 export type TwinOverlays = { control: boolean; trails: boolean; options: boolean; forecast: boolean; lines: boolean; labels: boolean };
 export type TwinExtras = { pc: PCGrid | null; options: PassOption[]; forecasts: Forecast[]; ghosts?: { id: string; x: number; y: number }[] };
 
@@ -19,6 +20,7 @@ type Props = {
   onSelect: (id: string | null) => void;
   overlays: TwinOverlays;
   camera: CameraMode;
+  decisionCamera?: DecisionCamera;
   extras: React.MutableRefObject<TwinExtras>;
   className?: string;
 };
@@ -33,7 +35,7 @@ function pitchTexture() {
   c.width = (L + pad * 2) * S; c.height = (W + pad * 2) * S;
   const g = c.getContext("2d")!;
   for (let i = 0; i < 24; i++) {
-    g.fillStyle = i % 2 ? "#2f7d32" : "#2a7230";
+    g.fillStyle = i % 2 ? "#286747" : "#225d3e";
     g.fillRect((i * (L + pad * 2) * S) / 24, 0, ((L + pad * 2) * S) / 24 + 1, c.height);
   }
   // subtle grass noise
@@ -80,7 +82,8 @@ function labelSprite(text: string, color: string) {
   return s;
 }
 
-type Avatar = { g: THREE.Group; legL: THREE.Object3D; legR: THREE.Object3D; armL: THREE.Object3D; armR: THREE.Object3D; ring: THREE.Mesh; label: THREE.Sprite; mats: THREE.MeshStandardMaterial[]; phase: number; heading: number; trail: THREE.Line; key: string };
+type Limb = { joint: THREE.Object3D; hinge: THREE.Object3D };
+type Avatar = { g: THREE.Group; legL: Limb; legR: Limb; armL: Limb; armR: Limb; ring: THREE.Mesh; label: THREE.Sprite; mats: THREE.MeshStandardMaterial[]; phase: number; heading: number; trail: THREE.Line; key: string };
 
 function makeAvatar(a: Agent, kit: string, shorts: string, labelText: string, idx: number): Avatar {
   const g = new THREE.Group();
@@ -94,23 +97,32 @@ function makeAvatar(a: Agent, kit: string, shorts: string, labelText: string, id
   hips.position.y = 0.92; hips.castShadow = true;
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 12), skinM);
   head.position.y = 1.73; head.castShadow = true;
-  const leg = (side: number) => {
-    const pivot = new THREE.Object3D();
-    pivot.position.set(0, 0.88, side * 0.11);
-    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.62, 3, 8), skinM);
-    thigh.position.y = -0.42; thigh.castShadow = true;
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.11), bootM);
-    boot.position.set(0.05, -0.83, 0);
-    pivot.add(thigh, boot);
-    return pivot;
+  const segment = (radius: number, length: number, material: THREE.MeshStandardMaterial) => {
+    const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length - 2 * radius, 3, 8), material);
+    mesh.position.y = -length / 2;
+    mesh.castShadow = true;
+    return mesh;
   };
-  const arm = (side: number) => {
-    const pivot = new THREE.Object3D();
-    pivot.position.set(0, 1.48, side * 0.3);
-    const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.5, 3, 8), kitM);
-    m.position.y = -0.3; m.castShadow = true;
-    pivot.add(m);
-    return pivot;
+  const leg = (side: number): Limb => {
+    const joint = new THREE.Object3D();
+    joint.position.set(0, 0.88, side * 0.115);
+    const hinge = new THREE.Object3D();
+    hinge.position.y = -0.42;
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.12), bootM);
+    boot.position.set(0.055, -0.41, 0);
+    hinge.add(segment(.073, .41, kitM), boot);
+    joint.add(segment(.099, .43, shortM), hinge);
+    return { joint, hinge };
+  };
+  const arm = (side: number): Limb => {
+    const joint = new THREE.Object3D();
+    joint.position.set(0, 1.49, side * 0.25);
+    joint.rotation.x = side * -.13;
+    const hinge = new THREE.Object3D();
+    hinge.position.y = -.29;
+    hinge.add(segment(.047, .27, skinM));
+    joint.add(segment(.065, .29, kitM), hinge);
+    return { joint, hinge };
   };
   const legL = leg(-1), legR = leg(1), armL = arm(-1), armR = arm(1);
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 32), new THREE.MeshBasicMaterial({ color: kit, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
@@ -118,28 +130,38 @@ function makeAvatar(a: Agent, kit: string, shorts: string, labelText: string, id
   const label = labelSprite(labelText, kit);
   label.position.y = 2.35;
   const body = new THREE.Group();
-  body.add(torso, hips, head, legL, legR, armL, armR);
+  body.add(torso, hips, head, legL.joint, legR.joint, armL.joint, armR.joint);
   body.name = "body";
   g.add(body, ring, label);
   g.userData.id = a.id;
   torso.userData.id = a.id; head.userData.id = a.id; hips.userData.id = a.id;
   const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: kit, transparent: true, opacity: 0.55 }));
-  return { g, legL, legR, armL, armR, ring, label, mats: [kitM, shortM, skinM], phase: Math.random() * 6, heading: 0, trail, key: `${kit}|${labelText}` };
+  return { g, legL, legR, armL, armR, ring, label, mats: [kitM, shortM, skinM], phase: idx * 1.618 % (Math.PI * 2), heading: 0, trail, key: `${kit}|${labelText}` };
 }
 
 function setPoints(line: THREE.Line, pts: THREE.Vector3[]) {
-  line.geometry.dispose();
-  line.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+  let position = line.geometry.getAttribute("position") as THREE.BufferAttribute | undefined;
+  if (!position || position.count < pts.length) {
+    line.geometry.dispose();
+    line.geometry = new THREE.BufferGeometry();
+    position = new THREE.BufferAttribute(new Float32Array(Math.max(16, pts.length * 2) * 3), 3).setUsage(THREE.DynamicDrawUsage);
+    line.geometry.setAttribute("position", position);
+    line.frustumCulled = false;
+  }
+  pts.forEach((p, i) => position.setXYZ(i, p.x, p.y, p.z));
+  position.needsUpdate = true;
+  line.geometry.setDrawRange(0, pts.length);
 }
 
 function crowd(scene: THREE.Scene) {
-  const geo = new THREE.BoxGeometry(0.45, 0.6, 0.35);
+  const geo = new THREE.CylinderGeometry(0.20, 0.25, 0.52, 5);
   const mat = new THREE.MeshLambertMaterial();
   const N = 9000;
   const mesh = new THREE.InstancedMesh(geo, mat, N);
+  const heads = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.12, 0), mat, N);
   const m = new THREE.Matrix4();
   const col = new THREE.Color();
-  const palette = [0xf43f5e, 0x38bdf8, 0xe5e7eb, 0x1f2937, 0xfbbf24, 0x6b7280, 0x9ca3af];
+  const palette = [0x683e3d, 0x334b68, 0x8a8c83, 0x232d2b, 0x73765f, 0x46514a, 0x514339];
   let k = 0;
   const place = (x: number, y: number, z: number, rotY: number) => {
     if (k >= N) return;
@@ -148,20 +170,24 @@ function crowd(scene: THREE.Scene) {
     mesh.setMatrixAt(k, m);
     col.setHex(palette[Math.floor(Math.random() * palette.length)]).multiplyScalar(0.55 + Math.random() * 0.5);
     mesh.setColorAt(k, col);
+    m.setPosition(x, y + .36, z);
+    heads.setMatrixAt(k, m);
+    col.setHex([0x9b745d,0xad8c70,0x60483b,0x816048][k%4]);
+    heads.setColorAt(k,col);
     k++;
   };
   for (let row = 0; row < 14; row++) {
     const off = 8 + row * 1.1, h = 1.4 + row * 0.75;
     for (let x = -L / 2 - 4; x <= L / 2 + 4; x += 0.75) {
-      if (Math.random() < 0.82) place(x + Math.random() * 0.2, h, -(W / 2 + off), 0);
+      if (Math.abs(x % 15) > 1.1 && Math.random() < 0.87) place(x + Math.random() * 0.2, h, -(W / 2 + off), 0);
     }
     for (let z = -W / 2 - 2; z <= W / 2 + 2; z += 0.75) {
-      if (Math.random() < 0.7) place(-(L / 2 + off), h, z + Math.random() * 0.2, Math.PI / 2);
+      if (Math.abs(z % 14) > 1.1 && Math.random() < 0.78) place(-(L / 2 + off), h, z + Math.random() * 0.2, Math.PI / 2);
       if (Math.random() < 0.7) place(L / 2 + off, h, z + Math.random() * 0.2, -Math.PI / 2);
     }
   }
-  mesh.count = k;
-  scene.add(mesh);
+  mesh.count = k; heads.count=k;
+  scene.add(mesh,heads);
 }
 
 function stadium(scene: THREE.Scene) {
@@ -184,6 +210,13 @@ function stadium(scene: THREE.Scene) {
     const roof = new THREE.Mesh(new THREE.BoxGeometry(w, 0.4, 14), new THREE.MeshStandardMaterial({ color: 0x0e141d, roughness: 0.8 }));
     roof.position.set(0, 16.5, -(d + 9));
     g.add(roof);
+    const structural = new THREE.MeshStandardMaterial({color:0x35413e,roughness:0.78});
+    for (let x=-w/2+4;x<w/2;x+=15) {
+      const column=new THREE.Mesh(new THREE.BoxGeometry(.35,16,.4),structural);
+      column.position.set(x,8,-(d+15));g.add(column);
+      const beam=new THREE.Mesh(new THREE.BoxGeometry(.24,.38,13),structural);
+      beam.position.set(x,16.1,-(d+9));g.add(beam);
+    }
     const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(w, 0.9, 0.1), new THREE.MeshBasicMaterial({ color: 0x0b2a1f }));
     ledStrip.position.set(0, 0.45, -(d - 1.5));
     g.add(ledStrip);
@@ -224,17 +257,19 @@ function stadium(scene: THREE.Scene) {
   }
 }
 
-export function Twin3D({ engine, version, getT, selected, onSelect, overlays, camera, extras, className = "" }: Props) {
+export function Twin3D({ engine, version, getT, selected, onSelect, overlays, camera, decisionCamera, extras, className = "" }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const state = useRef({ engine, getT, selected, overlays, camera, onSelect });
-  state.current = { engine, getT, selected, overlays, camera, onSelect };
+  const state = useRef({ engine, getT, selected, overlays, camera, decisionCamera, onSelect });
+  state.current = { engine, getT, selected, overlays, camera, decisionCamera, onSelect };
   void version;
 
   useEffect(() => {
     const el = host.current!;
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio));
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -245,8 +280,8 @@ export function Twin3D({ engine, version, getT, selected, onSelect, overlays, ca
     renderer.domElement.style.height = "100%";
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x05070b);
-    scene.fog = new THREE.Fog(0x05070b, 120, 260);
+    scene.background = new THREE.Color(0x101a1a);
+    scene.fog = new THREE.Fog(0x101a1a, 100, 220);
     const cam = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 600);
     cam.position.set(0, 42, 62);
     const controls = new OrbitControls(cam, renderer.domElement);
@@ -255,8 +290,8 @@ export function Twin3D({ engine, version, getT, selected, onSelect, overlays, ca
     controls.minDistance = 4; controls.maxDistance = 220;
 
     scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x1a2a12, 0.75));
-    const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-    sun.position.set(-30, 70, 25);
+    const sun = new THREE.DirectionalLight(0xffe8c9, 2.6);
+    sun.position.set(-45, 48, 32);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -65, right: 65, top: 45, bottom: -45, near: 10, far: 200 });
@@ -328,7 +363,10 @@ export function Twin3D({ engine, version, getT, selected, onSelect, overlays, ca
     const camTarget = new THREE.Vector3();
     const camPos = new THREE.Vector3();
     let lastFrame = performance.now();
+    let lastPlaybackTime: number | undefined;
     let lastPcKey: unknown = null;
+    let shadowEngine: LiveEngine | null = null;
+    let shadowFrame = -1;
 
     const kitFor = (a: Agent, eng: LiveEngine) => {
       const gk = eng.info.goalkeepers;
@@ -344,7 +382,12 @@ export function Twin3D({ engine, version, getT, selected, onSelect, overlays, ca
       const dt = Math.min(0.1, (nowMs - lastFrame) / 1000);
       lastFrame = nowMs;
       const { engine: eng, getT: gt, selected: sel, overlays: ov, camera: mode } = state.current;
-      const f: GameFrame | null = eng ? frameAtTime(eng, gt()) : null;
+      if (document.hidden) return;
+      const playbackTime = gt();
+      const delta = lastPlaybackTime === undefined ? 0 : playbackTime - lastPlaybackTime;
+      const movementTime = delta > 0 && delta < .35 ? delta : 0;
+      lastPlaybackTime = playbackTime;
+      const f: GameFrame | null = eng ? frameAtTime(eng, playbackTime) : null;
       const seen = new Set<string>();
       if (f && eng) {
         f.agents.forEach((a, idx) => {
@@ -367,13 +410,19 @@ export function Twin3D({ engine, version, getT, selected, onSelect, overlays, ca
           }
           const body = av.g.getObjectByName("body")!;
           body.rotation.y = av.heading;
-          av.phase += dt * (2 + sp * 1.6);
-          const amp = Math.min(0.9, sp * 0.12);
-          av.legL.rotation.z = Math.sin(av.phase) * amp; av.legR.rotation.z = -Math.sin(av.phase) * amp;
-          av.armL.rotation.z = -Math.sin(av.phase) * amp * 0.8; av.armR.rotation.z = Math.sin(av.phase) * amp * 0.8;
-          body.rotation.z = -Math.min(0.25, sp * 0.025); // lean into the run
+          av.phase += movementTime * sp * 1.8;
+          const stride = Math.sin(av.phase);
+          const amp = Math.min(.85, sp * .12);
+          av.legL.joint.rotation.z = stride * amp;
+          av.legR.joint.rotation.z = -stride * amp;
+          av.legL.hinge.rotation.z = -.07 - Math.max(0, -stride) * amp;
+          av.legR.hinge.rotation.z = -.07 - Math.max(0, stride) * amp;
+          av.armL.joint.rotation.z = -stride * amp * .75;
+          av.armR.joint.rotation.z = stride * amp * .75;
+          av.armL.hinge.rotation.z = av.armR.hinge.rotation.z = .22 + amp * .48;
+          body.rotation.z = -Math.min(.22, sp * .023);
           const isSel = a.id === sel;
-          av.ring.scale.setScalar(isSel ? 1.6 + Math.sin(performance.now() / 180) * 0.12 : 1);
+          av.ring.scale.setScalar(isSel ? 1.6 : 1);
           (av.ring.material as THREE.MeshBasicMaterial).opacity = isSel ? 1 : 0.7;
           av.label.visible = ov.labels || isSel;
           const op = a.measured === false ? 0.4 : 1;
@@ -467,6 +516,16 @@ export function Twin3D({ engine, version, getT, selected, onSelect, overlays, ca
       if (mode !== "free") {
         let ok = true;
         if (mode === "broadcast") { camTarget.set(bx * 0.85, 0, by * 0.3); camPos.set(bx * 0.75, 26, W / 2 + 38); }
+        else if (mode === "decision" && state.current.decisionCamera) {
+          const shot = decisionShot(state.current.decisionCamera, playbackTime, f?.ball ?? null);
+          camTarget.set(...shot.target);
+          camPos.set(...shot.position);
+        }
+        else if (mode === "decision") {
+          const direction = f?.possession.team && state.current.engine ? state.current.engine.attackDir(f.possession.team, f.period) : (bx >= 0 ? 1 : -1);
+          const focusX = bx * .65 + direction * 48 * .35;
+          camTarget.set(focusX, 0, by * .25); camPos.set(focusX - direction * 22, 25, by * .15 + W / 2 + 12);
+        }
         else if (mode === "tactical") { camTarget.set(0, 0, 0); camPos.set(0, 105, 0.01); }
         else if (mode === "sideline") { camTarget.set(bx, 1, by * 0.6); camPos.set(bx * 0.6, 5, W / 2 + 10); }
         else if (mode === "goal") {
@@ -489,6 +548,12 @@ export function Twin3D({ engine, version, getT, selected, onSelect, overlays, ca
         controls.target.set(0, 0, 0);
       }
       if (mode === "free") controls.update();
+      // Tracking updates at source cadence. Reuse its shadow map for interpolated poses.
+      if (eng !== shadowEngine || (f?.i ?? -1) !== shadowFrame) {
+        renderer.shadowMap.needsUpdate = true;
+        shadowEngine = eng;
+        shadowFrame = f?.i ?? -1;
+      }
       renderer.render(scene, cam);
     };
     tick();

@@ -1,61 +1,95 @@
-"use client";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
-
-const LINKS: { href: string; label: string; live?: boolean }[] = [
-  { href: "/livemode", label: "Live Mode", live: true },
-  { href: "/gameplan", label: "GamePlan AI" },
-  { href: "/live", label: "Live Lab" },
-  { href: "/matchups", label: "Matchups" },
-  { href: "/styles", label: "Styles" },
-  { href: "/teams", label: "Teams" },
-  { href: "/playbooks", label: "Playbooks" },
-  { href: "/lab", label: "Model Lab" },
+/* eslint-disable @next/next/no-html-link-for-pages -- Native navigation keeps the menu usable before hydration. */
+const groups = [
+  {
+    label: "Play",
+    links: [
+      { href: "/", label: "The Decision" },
+      { href: "/overview", label: "Overview" },
+    ],
+  },
+  {
+    label: "Live",
+    links: [
+      { href: "/livemode", label: "Match centre" },
+      { href: "/live", label: "Replay & video" },
+    ],
+  },
+  {
+    label: "Scout",
+    links: [
+      { href: "/gameplan", label: "Opponent analysis" },
+      { href: "/teams", label: "Teams" },
+      { href: "/matchups", label: "Matchups" },
+      { href: "/styles", label: "Tactical styles" },
+      { href: "/playbooks", label: "Playbooks" },
+    ],
+  },
+  { label: "Research", links: [{ href: "/lab", label: "Model lab" }] },
 ];
 
 export function Nav() {
-  const path = usePathname();
-  const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
+    <header className="gp-nav">
+      <div className="gp-nav-inner">
+        <a href="/" className="gp-brand" aria-label="GamePlan home">
           <Logo />
-          <span>Game<span className="text-accent">Plan</span></span>
-        </Link>
-        <nav className="hidden gap-1 md:flex">
-          {LINKS.map((l) => {
-            const active = path === l.href || path.startsWith(l.href + "/");
-            return (
-              <Link key={l.href} href={l.href}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition ${active ? "bg-panel2 text-text" : "text-muted hover:text-text"}`}>
-                {l.live && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-bad" />}
-                {l.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <button className="md:hidden rounded-lg border border-line px-3 py-1.5 text-sm" onClick={() => setOpen(!open)} aria-expanded={open}>Menu</button>
-      </div>
-      {open && (
-        <nav className="md:hidden border-t border-line px-4 py-2 grid grid-cols-1 gap-1">
-          {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-sm text-muted hover:bg-panel2 hover:text-text">{l.label}</Link>
+          <span>GAME<span>PLAN</span></span>
+        </a>
+        <nav className="gp-nav-links" aria-label="Primary navigation">
+          {groups.map((group) => (
+            <div className="gp-nav-group" key={group.label}>
+              <a href={group.links[0].href} data-section={group.label}>{group.label}</a>
+              {group.links.length > 1 && (
+                <details name="gameplan-desktop-menu">
+                  <summary aria-label={group.label + " menu"}><span className="gp-chevron" aria-hidden="true" /></summary>
+                  <div className="gp-dropdown">
+                    {group.links.map(({href, label}) => <a key={href} href={href}>{label}</a>)}
+                  </div>
+                </details>
+              )}
+            </div>
           ))}
         </nav>
-      )}
+        <details className="gp-mobile-menu">
+          <summary>Menu</summary>
+          <nav className="gp-mobile-links" aria-label="Primary navigation">
+            {groups.map((group) => <div key={group.label}>
+              <strong>{group.label}</strong>
+              {group.links.map(({href, label}) => <a key={href} href={href}>{label}</a>)}
+            </div>)}
+          </nav>
+        </details>
+      </div>
     </header>
   );
 }
-
 export function Logo() {
   return (
-    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>
-      <rect x="2" y="5" width="28" height="22" rx="4" fill="none" stroke="var(--accent)" strokeWidth="2" />
-      <line x1="16" y1="5" x2="16" y2="27" stroke="var(--accent)" strokeWidth="1.5" />
-      <circle cx="16" cy="16" r="4" fill="none" stroke="var(--accent)" strokeWidth="1.5" />
-      <path d="M6 21 L11 13 L19 18 L26 9" fill="none" stroke="var(--text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+      <rect
+        x="2"
+        y="5"
+        width="28"
+        height="22"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path
+        d="M16 5V27M2 11H8V21H2M30 11H24V21H30"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <circle
+        cx="16"
+        cy="16"
+        r="4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path d="M6 25 24 7" stroke="#d3fa52" strokeWidth="2.5" />
     </svg>
   );
 }

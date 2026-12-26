@@ -42,7 +42,7 @@ const ACC = 7;
 export function reachTime(a: { x: number; y: number; vx: number; vy: number }, px: number, py: number, react: number, vmax: number) {
   // during the reaction time the player keeps drifting with current velocity
   const sx = a.x + a.vx * react, sy = a.y + a.vy * react;
-  const d = Math.hypot(px - sx, py - sy);
+  const dx = px - sx, dy = py - sy; const d = Math.sqrt(dx * dx + dy * dy);
   const tAcc = vmax / ACC, dAcc = 0.5 * ACC * tAcc * tAcc;
   const run = d <= dAcc ? Math.sqrt((2 * d) / ACC) : tAcc + (d - dAcc) / vmax;
   return react + run;
@@ -87,7 +87,7 @@ export function simulatePass(f: GameFrame, info: MatchInfo, xt: XT, passerId: st
     tx = Math.max(-L / 2, Math.min(L / 2, tx)); ty = Math.max(-W / 2, Math.min(W / 2, ty));
     const dist = Math.hypot(tx - ballFrom.x, ty - ballFrom.y);
     const flight = ballTimeTo(dist, v0);
-    if (!Number.isFinite(flight)) { s--; continue; }
+    if (!Number.isFinite(flight)) { counts["loose-lost"]++; samples.push({ tx, ty, outcome: "loose-lost", flight: 0 }); value -= xtAt(xt, -tx * dir, -ty * dir, L, W); continue; }
     flights.push(flight);
     // interception along the path: earliest defender to beat the ball to a path point
     let caught: { id: string; x: number; y: number; t: number } | null = null;
@@ -96,13 +96,13 @@ export function simulatePass(f: GameFrame, info: MatchInfo, xt: XT, passerId: st
       const fr = k / 16;
       const px = ballFrom.x + fr * (tx - ballFrom.x), py = ballFrom.y + fr * (ty - ballFrom.y);
       const tb = ballTimeTo(fr * dist, v0);
-      opps.forEach((o, q) => {
-        if (caught) return;
+      for (let q = 0; q < opps.length && !caught; q++) {
+        const o = opps[q];
         const to = reachTime(o, px, py, params[q].react, params[q].vmax);
         const margin = tb - to; // positive = defender there first
         const pControl = 1 / (1 + Math.exp(-margin / 0.12));
         if (rnd() < pControl * 0.9) caught = { id: o.id, x: px, y: py, t: tb };
-      });
+      }
     }
     let outcome: SimOutcome;
     if (caught) {

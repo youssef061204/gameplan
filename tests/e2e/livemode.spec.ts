@@ -22,9 +22,20 @@ test("live mode streams, rewinds, analyses and answers grounded questions", asyn
   await page.getByRole("button", { name: /go live/ }).click();
   await expect(page.getByRole("button", { name: "LIVE", exact: true })).toBeVisible();
 
+  const timeline = page.getByRole("slider", { name: "Replay position" });
+  await page.getByRole("button", { name: /Pause/ }).click();
+  await timeline.press("Home");
+  await expect(timeline).toHaveAttribute("aria-valuenow", "600");
+  await timeline.press("ArrowRight");
+  await expect(timeline).toHaveAttribute("aria-valuenow", "605");
+  await page.getByRole("button", { name: /go live|^LIVE$/ }).click();
+
+  const pitch = page.getByTestId("live-pitch");
+  const canvas = await pitch.locator("canvas").elementHandle();
   for (const tab of ["Tactical Lab", "Futures Arena", "Players", "Scorecard"]) {
     await page.getByRole("button", { name: tab, exact: true }).click();
-    await page.waitForTimeout(1500);
+    await expect(page.getByRole("complementary", { name: tab, exact: true })).toBeVisible();
+    expect(await canvas?.evaluate((element) => element.isConnected)).toBe(true);
   }
   await expect(page.getByText("Trajectory forecasting · held-out match (metres)")).toBeVisible();
 
@@ -32,5 +43,9 @@ test("live mode streams, rewinds, analyses and answers grounded questions", asyn
   await page.getByRole("button", { name: "Who has covered the most distance?" }).click();
   await expect(page.getByText(/has covered the most ground/)).toBeVisible();
   await expect(page.getByText(/tool: player_stats\(distance\)/)).toBeVisible();
+  const drawer = page.getByRole("complementary", { name: "AI Analyst" });
+  await drawer.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.getByRole("complementary", { name: "Match information" })).toBeVisible();
+  await expect(pitch).toBeVisible();
   expect(errors).toEqual([]);
 });

@@ -55,7 +55,7 @@ export function TeamLink({ id, name }: { id: number; name: string }) {
 export const signed = (v: number, d = 2) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}`;
 export const pct = (v: number, d = 0) => `${(v * 100).toFixed(d)}%`;
 
-export function StyleBar({ dist, styles, height = 10 }: { dist: number[]; styles: Style[]; height?: number }) {
+export function StyleBar({ dist, styles, height = 10 }: { dist: number[]; styles: Pick<Style, "color" | "name">[]; height?: number }) {
   const tot = dist.reduce((s, v) => s + v, 0) || 1;
   return (
     <div className="flex w-full overflow-hidden rounded-full bg-panel2" style={{ height }}>

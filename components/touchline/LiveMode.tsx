@@ -35,6 +35,7 @@ export function LiveMode() {
   const [meta, setMeta] = useState<MetricaMeta | null>(null);
   const [picker, setPicker] = useState(false);
   const [tab, setTab] = useState<Tab>("Match Centre");
+  const [wideAnalysis, setWideAnalysis] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [camera, setCamera] = useState<CameraMode>("broadcast");
   const [overlays, setOverlays] = useState<TwinOverlays>({ control: false, trails: false, options: true, forecast: false, lines: true, labels: true });
@@ -287,7 +288,6 @@ export function LiveMode() {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3">
           <div className="flex items-center gap-2">
             <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-70" style={{ background: prov?.color ?? "#8a99ab" }} />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full" style={{ background: prov?.color ?? "#8a99ab" }} />
             </span>
             <span className="font-display text-sm font-bold tracking-widest" style={{ color: prov?.color }} title={prov?.desc}>{prov?.label ?? "NO SOURCE"}</span>
@@ -312,7 +312,7 @@ export function LiveMode() {
         </div>
         <div className="flex gap-1 overflow-x-auto border-t border-line px-2">
           {TABS.map((x) => (
-            <button key={x} onClick={() => setTab(x)} className={`relative whitespace-nowrap px-3 py-2.5 text-sm transition ${tab === x ? "text-text" : "text-muted hover:text-text"}`}>
+            <button key={x} onClick={() => setTab(x)} aria-pressed={tab === x} aria-controls="live-analysis-panel" className={`relative whitespace-nowrap px-3 py-2.5 text-sm transition ${tab === x ? "text-text" : "text-muted hover:text-text"}`}>
               {x}
               {tab === x && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent" />}
             </button>
@@ -348,10 +348,9 @@ export function LiveMode() {
         </div>
       </div>
 
-      {tab === "Match Centre" && (
-        <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
+      <div className={`live-workspace ${tab !== "Match Centre" && wideAnalysis ? "live-workspace--wide" : ""}`}>
           <div className="space-y-3">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-line bg-bg sm:aspect-[16/9]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-bg sm:aspect-[16/9]" data-testid="live-pitch">
               <Twin3D engine={engine} version={version} getT={getT} selected={selected} onSelect={setSelected} overlays={overlays} camera={camera} extras={extras} />
               <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-2 p-3">
                 <div className="pointer-events-auto flex flex-wrap gap-1 rounded-xl bg-bg/70 p-1 backdrop-blur">
@@ -389,7 +388,8 @@ export function LiveMode() {
             </div>
           </div>
 
-          <aside className="space-y-3">
+          <aside id="live-analysis-panel" aria-label={tab === "Match Centre" ? "Match information" : tab} className="live-analysis space-y-3">
+            {tab === "Match Centre" ? <>
             <div className="rounded-2xl border border-line bg-panel p-4">
               <h3 className="text-[11px] font-semibold uppercase tracking-widest text-muted">Live numbers</h3>
               {engine && info ? (
@@ -434,16 +434,25 @@ export function LiveMode() {
                 {!evs.length && <li className="text-muted">Nothing yet.</li>}
               </ul>
             </div>
-          </aside>
-        </div>
-      )}
-
+            </> : <>
+              <div className="live-analysis__header">
+                <h2>{tab}</h2>
+                <button type="button" className="live-analysis__resize" aria-pressed={wideAnalysis} onClick={() => setWideAnalysis((wide) => !wide)}>
+                  {wideAnalysis ? "Narrow panel" : "Widen panel"}
+                </button>
+                <button type="button" onClick={() => setTab("Match Centre")}>Close</button>
+              </div>
+              <div className="live-analysis__body">
       {engine && frame && tab === "Tactical Lab" && <TacticalLab engine={engine} frame={frame} pc={derived.pc} options={derived.options} selected={selected} onSelect={setSelected} />}
       {engine && frame && tab === "Futures Arena" && <FuturesArena engine={engine} frame={frame} models={models} forecasts={derived.forecasts} selected={selected} onSelect={setSelected} live={play.current.live && !videoMode} onFreeze={() => { if (play.current.live) togglePause(); }} />}
       {engine && frame && tab === "Players" && <PlayersPanel engine={engine} frame={frame} selected={selected} onSelect={setSelected} />}
       {engine && tab === "AI Analyst" && <AnalystPanel engine={engine} now={t} models={models} annotations={ann} onSeek={seek} onSelect={setSelected} />}
       {tab === "Scorecard" && <Scorecard />}
-      {!engine && tab !== "Scorecard" && tab !== "Match Centre" && <p className="text-sm text-muted">Waiting for the source…</p>}
+      {!engine && tab !== "Scorecard" && <p className="text-sm text-muted">Waiting for the source…</p>}
+              </div>
+            </>}
+          </aside>
+      </div>
     </div>
   );
 }
@@ -504,7 +513,15 @@ function Timeline({ engine, t, onSeek, ann }: { engine: LiveEngine | null; t: nu
   const shots = engine.events.filter((e) => e.kind === "shot");
   const goals = (ann ?? []).filter((e) => e.type === "SHOT" && e.sub.includes("GOAL") && e.t <= engine.liveT && e.t >= t0);
   return (
-    <div ref={ref} className="relative h-16 cursor-pointer select-none overflow-hidden rounded-xl border border-line bg-panel"
+    <div ref={ref} className="relative h-16 cursor-pointer select-none overflow-hidden rounded-xl border border-line bg-panel focus-visible:ring-2 focus-visible:ring-accent"
+      role="slider" tabIndex={0} aria-label="Replay position" aria-valuemin={Math.floor(t0)} aria-valuemax={Math.floor(engine.liveT)} aria-valuenow={Math.floor(t)} aria-valuetext={fmtClock(t)}
+      onKeyDown={(event) => {
+        const steps: Record<string, number | undefined> = { ArrowLeft: t - 5, ArrowRight: t + 5, Home: t0, End: engine.liveT };
+        const target = steps[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        onSeek(target);
+      }}
       onClick={(e) => { const r = ref.current!.getBoundingClientRect(); onSeek(t0 + ((e.clientX - r.left) / r.width) * span); }}>
       <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="none" viewBox="0 0 1000 64">
         {tl.filter((_, k) => k % step === 0).map((p, k) => (
