@@ -14,6 +14,7 @@ const groups = [
       { href: "/live", label: "Replay & video" },
     ],
   },
+  { label: "Match report", links: [{ href: "/watch", label: "From GPS watches" }] },
   {
     label: "Scout",
     links: [

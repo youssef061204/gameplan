@@ -1,5 +1,13 @@
 # GamePlan ⚽🧠
 
+## Match report from GPS watches
+
+Coaches can turn their players' running-watch files (GPX, TCX or CSV) into a match report at `/watch`: distance, work rate, sprints, heatmaps, average positions and who faded in the second half. It corrects for GPS wobble, guesses kick-off and half-time, prints, and exports to a spreadsheet. Files never leave the browser.
+
+On an unseen professional match with simulated watches, distance was off by **55 m in 8,236 m** per player, against 480 m for adding up the positions. With poor signal it was 152 m against 3,974 m. High-speed running reads about 16% low, top speed is rough, and no real watch has been checked against cameras yet. [Method, accuracy and limits](docs/watch-report.md)
+
+![Match report](artifacts/watch/report.png)
+
 ## The Decision
 
 Freeze six real football attacks and choose the next pass. Watch the recorded outcome, compare estimated passing lanes, then reshape the defence and rerun 1,000 physics trials. Open analysis beside the live pitch or find a team in the Scout directory.
